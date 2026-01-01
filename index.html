@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy New Year 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  background: linear-gradient(135deg,#f7d9ff,#e6edff,#ffe4f2);
+  font-family: system-ui, sans-serif;
+  overflow: hidden;
+}
+
+/* GAME BOX */
+.game-box {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  background: rgba(255,255,255,0.95);
+  padding: 30px;
+  border-radius: 30px;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+  text-align: center;
+}
+
+h1 {
+  color: #a35cff;
+  margin-bottom: 10px;
+}
+
+/* GRID */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, 70px);
+  gap: 12px;
+  justify-content: center;
+}
+
+.card {
+  width: 70px;
+  height: 70px;
+  background: #f2e6ff;
+  border-radius: 16px;
+  font-size: 1.8rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: transform 0.3s;
+}
+
+.card.flipped {
+  background: white;
+  transform: scale(1.1);
+}
+
+/* CELEBRATION */
+#celebration {
+  display: none;
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* BUBBLE TEXT */
+#bubble {
+  margin-top: 12vh;
+  font-size: 3.2rem;
+  color: #ff6fb7;
+  animation: bubble 1.5s ease-out forwards;
+}
+
+@keyframes bubble {
+  from { transform: translateY(80px) scale(0.6); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* BOWS */
+.bow {
+  position: absolute;
+  font-size: 2rem;
+  animation: float linear infinite;
+}
+
+@keyframes float {
+  from { transform: translateY(110vh) rotate(0deg); }
+  to { transform: translateY(-10vh) rotate(360deg); }
+}
+
+/* FLOWERS */
+#flowers {
+  position: absolute;
+  bottom: 5vh;
+  width: 100%;
+  font-size: 2.4rem;
+}
+
+.flower {
+  opacity: 0;
+  animation: bloom 0.8s forwards;
+}
+
+@keyframes bloom {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* MESSAGE */
+#message {
+  margin-top: 30px;
+  font-size: 1.1rem;
+  color: #555;
+  max-width: 700px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.6;
+}
+</style>
+</head>
+
+<body>
+
+<!-- GAME -->
+<div class="game-box" id="gameBox">
+  <h1>🎮 Memory Match</h1>
+  <p>Match all pairs to unlock your New Year message</p>
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- CELEBRATION -->
+<div id="celebration">
+  <div id="bubble">🎈 Happy New Year to Dear Ones 🎈</div>
+
+  <div id="flowers">
+    <span class="flower">🌷</span>
+    <span class="flower">🌸</span>
+    <span class="flower">🌼</span>
+    <span class="flower">🌹</span>
+    <span class="flower">💐</span>
+  </div>
+
+  <div id="message">
+    A new year is not just a change of dates — it is a gentle reminder that
+    beautiful things take time, love grows in small moments, and hope always
+    finds its way back. May this year bring warmth to your heart, peace to your
+    days, and smiles that stay a little longer. 🌸
+  </div>
+</div>
+
+<script>
+/* GAME LOGIC */
+const emojis = ["🌸","🎀","💖","✨","🌼","🌷","💫","🌹","🩷","💜","🌻","💐"];
+let deck = [...emojis, ...emojis].sort(() => Math.random() - 0.5);
+
+const grid = document.getElementById("grid");
+const gameBox = document.getElementById("gameBox");
+const celebration = document.getElementById("celebration");
+
+let flipped = [];
+let matched = 0;
+
+deck.forEach(e => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerText = "❔";
+
+  card.onclick = () => {
+    if (flipped.length < 2 && !card.classList.contains("flipped")) {
+      card.classList.add("flipped");
+      card.innerText = e;
+      flipped.push({card,e});
+    }
+
+    if (flipped.length === 2) {
+      setTimeout(() => {
+        if (flipped[0].e === flipped[1].e) {
+          matched++;
+          if (matched === emojis.length) endGame();
+        } else {
+          flipped.forEach(f => {
+            f.card.classList.remove("flipped");
+            f.card.innerText = "❔";
+          });
+        }
+        flipped = [];
+      }, 700);
+    }
+  };
+  grid.appendChild(card);
+});
+
+/* END GAME */
+function endGame() {
+  gameBox.style.display = "none";
+  celebration.style.display = "block";
+
+  /* BOWS */
+  for (let i = 0; i < 20; i++) {
+    const bow = document.createElement("div");
+    bow.className = "bow";
+    bow.innerText = "🎀";
+    bow.style.left = Math.random() * 100 + "vw";
+    bow.style.animationDuration = (6 + Math.random() * 6) + "s";
+    document.body.appendChild(bow);
+  }
+
+  /* FLOWERS */
+  document.querySelectorAll(".flower").forEach((f,i)=>{
+    f.style.animationDelay = (i * 0.5) + "s";
+    f.style.opacity = 1;
+  });
+}
+</script>
+
+</body>
+</html>
